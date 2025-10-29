@@ -1,0 +1,77 @@
+/* site.css - custom styles for assessment dashboard */
+
+/* Header */
+.site-header {
+    background: linear-gradient(90deg,#0f3b7a,#0961a8);
+    color: #fff;
+    padding: 14px 0;
+    box-shadow: 0 2px 8px rgba(9,31,66,0.12);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.app-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+.text-accent {
+    color: #ffd54a;
+}
+
+/* Cards */
+.summary-card {
+    background: linear-gradient(180deg,#ffffff,#f8fbff);
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(14,40,80,0.06);
+}
+
+.summary-title {
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+.summary-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #0b2f66;
+}
+
+.summary-icon {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgba(15,59,122,0.06);
+    color: #0f3b7a;
+    font-size: 1.25rem;
+}
+
+/* Table tweaks */
+.table tbody tr:hover {
+    background: #f4f8ff;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    padding: 0.25rem 0.6rem;
+    margin-left: 3px;
+}
+
+/* Card for chart */
+.card p, .card h5 {
+    margin: 0;
+}
+
+/* Responsive fixes */
+@media (max-width: 767px) {
+    .summary-value {
+        font-size: 1.2rem;
+    }
+
+    .app-title {
+        font-size: 1rem;
+    }
+}

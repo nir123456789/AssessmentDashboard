@@ -1,0 +1,351 @@
+﻿@model List<AssessmentDashboard.Models.AssessmentRecord>
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row mb-3 align-items-center">
+   @*  <div class="col-md-6">
+        <form asp-action="Upload" asp-controller="Home" enctype="multipart/form-data" method="post" class="d-flex gap-2">
+            <input type="file" name="csvFile" accept=".csv" class="form-control form-control-sm" />
+            <button type="submit" class="btn btn-primary btn-sm">Upload CSV</button>
+        </form>
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success mt-2 small">@TempData["Message"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger mt-2 small">@TempData["Error"]</div>
+        }
+    </div> *@
+
+   @*  <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">Refresh Dashboard</button>
+    </div> *@
+    @* <div class="row mb-3">
+        <div class="col text-end">
+            <button id="refreshBtn" class="btn btn-sm"
+                    style="background-color: #fff9c4; color: #000; border: 1px solid #f0e68c;">
+                Refresh Dashboard
+            </button>
+        </div>
+    </div>
+ *@
+    <div class="row mb-3">
+        <div class="col text-end d-flex justify-content-end gap-2">
+            <button id="refreshBtn" class="btn btn-sm" style="background-color: #fff9c4; color: #000; border: 1px solid #f0e68c;">
+                Refresh Dashboard
+            </button>
+            <button id="exportPdfBtn" class="btn btn-sm" style="background-color: #90EE90; color: #000;">
+                <i class="bi bi-file-earmark-pdf"></i> Export PDF
+            </button>
+            <button id="printBtn" class="btn btn-sm" style="background-color: #ADD8E6; color: #000;">
+                <i class="bi bi-printer"></i> Print
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<!-- Summary cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card summary-card p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="summary-title">Total Records</div>
+                    <div id="totalRecords" class="summary-value">@Model?.Count ?? 0</div>
+                </div>
+                <div class="summary-icon bg-soft">
+                    <i class="bi bi-table"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card summary-card p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="summary-title">Average % (All)</div>
+                    <div id="avgPercent" class="summary-value">-</div>
+                </div>
+                <div class="summary-icon bg-soft">
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card summary-card p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="summary-title">Assessments</div>
+                    <div id="assessmentsCount" class="summary-value">-</div>
+                </div>
+                <div class="summary-icon bg-soft">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart -->
+<div class="card mb-4 p-3">
+    <h5 class="mb-3">Average % per Assessment</h5>
+    <canvas id="avgChart" height="120"></canvas>
+</div>
+
+<!-- Latest records table -->
+<div class="card p-3">
+    <h5 class="mb-3">Latest Records</h5>
+    <div class="table-responsive">
+        <table id="recordsTable" class="display table table-hover" style="width:100%">
+            <thead class="table-light">
+                <tr>
+                    <th>StudentId</th>
+                    <th>Assessment</th>
+                    <th>Class</th>
+                    <th>Score</th>
+                    <th>Max</th>
+                    <th>%</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null)
+                {
+                    foreach (var r in Model)
+                    {
+                        <tr>
+                            <td>
+                                @(r?.StudentId ?? "N/A") <br />
+                             <small class="text-muted">@(r?.StudentId ?? "N/A")</small>
+                            </td>
+                            <td>@(r?.AssessmentName ?? "N/A")</td>
+                            <td>@(r?.Class ?? "N/A")</td>
+                            <td>@(r != null ? r.Score.ToString() : "0")</td>
+                            <td>@(r != null ? r.MaxScore.ToString() : "0")</td>
+                            <td>@(r != null ? Math.Round(r.Percentage, 2) : 0)</td>
+                            <td>@(r != null ? r.Date.ToString("yyyy-MM-dd") : "N/A")</td>
+                            <td>@(r?.Date != null ? r.Date.ToString("yyyy-MM-dd") : "N/A")</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">No records found</td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        async function loadDashboard() {
+            try {
+                const res = await fetch('@Url.Action("DashboardData", "Home")');
+                const data = await res.json();
+
+                console.log("DashboardData:", data);
+
+                if (!data || !data.avgByAssessment) {
+                    console.warn("No chart data available");
+                    return;
+                }
+
+                // summary values
+                const total = @Model?.Count ?? 0;
+                document.getElementById('totalRecords').innerText = total;
+
+                const avgAll = data.topStudents && data.topStudents.length > 0
+                    ? (data.topStudents.reduce((a,b)=>a + (b.avg || b.Avg), 0) / data.topStudents.length).toFixed(2)
+                    : 0;
+                document.getElementById('avgPercent').innerText = avgAll + ' %';
+
+                document.getElementById('assessmentsCount').innerText = data.avgByAssessment.length || 0;
+
+                // chart
+                const labels = data.avgByAssessment.map(x => x.assessment || x.Assessment);
+                const values = data.avgByAssessment.map(x => Number((x.average || x.Average).toFixed(2)));
+
+                const ctx = document.getElementById('avgChart').getContext('2d');
+                if (window.avgChartInstance) window.avgChartInstance.destroy();
+                window.avgChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Average %',
+                            data: values,
+                            backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: { beginAtZero: true, max: 100 }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            title: {
+                                display: true,
+                                text: 'Average Percentage by Assessment'
+                            }
+                        }
+                    }
+                });
+
+            } catch (err) {
+                console.error("Error loading dashboard:", err);
+            }
+        }
+
+        $(document).ready(function () {
+            // init datatable
+            $('#recordsTable').DataTable({
+                pageLength: 15,
+                lengthChange: false,
+                order: [[5, 'desc']]
+            });
+
+            // load charts & summary
+            loadDashboard();
+
+            $('#refreshBtn').on('click', function () {
+                loadDashboard();
+            });
+        });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+        // PDF export
+    <script>
+                                      document.getElementById('exportPdfBtn').addEventListener('click', () => {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('l', 'pt', 'a4');
+
+            doc.text("Latest Records", 40, 30);
+
+            const table = $('#recordsTable').DataTable();
+            const allData = table.rows({ search: 'applied' }).data().toArray(); // only filtered rows
+
+            const rows = allData.map((row, index) => {
+                const srNo = index + 1;
+
+                // Process Student Name + ID
+                const tmp = document.createElement("div");
+                tmp.innerHTML = row[0];
+                let studentText = tmp.textContent || tmp.innerText || "";
+                const splitStudent = studentText.split("\n");
+                const name = splitStudent[0];
+                const id = splitStudent[1] ? splitStudent[1] : '';
+                const studentCombined = id ? `${name}\n${id}` : name;
+
+                // Other columns
+                const otherCols = row.slice(1).map(cell => {
+                    const tmpCell = document.createElement("div");
+                    tmpCell.innerHTML = cell;
+                    return tmpCell.textContent || tmpCell.innerText || "";
+                });
+
+                return [srNo, studentCombined, ...otherCols];
+            });
+
+            doc.autoTable({
+                startY: 50,
+                head: [['Sr. No', 'Student', 'Assessment', 'Score', 'Max', '%', 'Date']],
+                body: rows,
+                theme: 'grid',
+                styles: { fontSize: 8, cellPadding: 3 },
+                headStyles: { fillColor: [54, 162, 235], textColor: 255 },
+                didDrawCell: function (data) {
+                    // Smaller font for ID in PDF
+                    if (data.column.index === 1 && data.cell.raw.includes("\n")) {
+                        const split = data.cell.raw.split("\n");
+                        const lineHeight = 6;
+                        const x = data.cell.x + 2;
+                        const y = data.cell.y + 6;
+                        const doc = data.doc;
+                        doc.setFontSize(8);
+                        doc.text(split[0], x, y);
+                        doc.setFontSize(6);
+                        doc.text(split[1], x, y + lineHeight);
+                    }
+                }
+            });
+
+            doc.save('LatestRecords.pdf');
+        });
+
+
+
+
+
+    // Print table
+                   document.getElementById('printBtn').addEventListener('click', () => {
+            const table = $('#recordsTable').DataTable();
+            const allData = table.rows({ search: 'applied' }).data().toArray(); // only filtered rows
+
+            let html = `
+                <h3>Latest Records</h3>
+                <table border="1" style="border-collapse: collapse; width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Sr. No</th>
+                            <th>StudentId</th>
+                            <th>Assessment</th>
+                            <th>Class</th>
+                            <th>Score</th>
+                            <th>Max</th>
+                            <th>%</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            allData.forEach((row, index) => {
+                html += '<tr>';
+                html += `<td>${index + 1}</td>`; // Sr. No
+
+                // Student Name + ID
+                const tmp = document.createElement("div");
+                tmp.innerHTML = row[0];
+                let studentText = tmp.textContent || tmp.innerText || "";
+                studentText = studentText.replace("<br>", "\n");
+                studentText = studentText.replace(/\n/g, "<br>"); // line break for HTML
+                html += `<td>${studentText}</td>`;
+
+                // other columns
+                row.slice(1).forEach(cell => {
+                    const tmpCell = document.createElement("div");
+                    tmpCell.innerHTML = cell;
+                    html += `<td>${tmpCell.textContent || tmpCell.innerText || ""}</td>`;
+                });
+
+                html += '</tr>';
+            });
+
+            html += '</tbody></table>';
+
+            const printWindow = window.open('', '', 'height=600,width=800');
+            printWindow.document.write(html);
+            printWindow.document.close();
+            printWindow.print();
+        });
+
+
+    </script>
+
+}
+

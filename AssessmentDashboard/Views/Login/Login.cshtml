@@ -1,0 +1,87 @@
+﻿@model LoginModel
+@{
+    Layout = "~/Views/Shared/_Layout1.cshtml";
+}
+<div class="container d-flex justify-content-center align-items-center vh-100">
+    <div class="card p-4 shadow-lg" style="width: 100%; max-width: 400px;">
+        <div class="text-center">
+            <img src="~/img/AdminLTELogo.png" class="img-fluid mb-2" alt="User Icon" style="width: 100px;" />
+            <h5 class="text-muted mb-4">MetaBook XR</h5>
+            <h3 class="text-primary mb-4">Admin Login</h3>
+        </div>
+        <form method="post">
+            <div class="mb-4">
+                <label asp-for="SchoolName" class="form-label custom-label"></label>
+                <input asp-for="SchoolName" placeholder="Enter Your School Name" class="form-control custom-border" />
+                <span asp-validation-for="SchoolName" class="text-danger"></span>
+            </div>
+            <div class="mb-4 position-relative">
+                <label asp-for="Password" class="form-label custom-label"></label>
+                <input type="password" asp-for="Password" placeholder="Enter Your Password" class="form-control custom-border pr-5" id="password" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+                <i class="bi bi-eye-slash position-absolute icon-right mt-3" id="togglePassword" style="cursor: pointer;"></i>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">Login</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const togglePassword = document.querySelector('#togglePassword');
+        const password = document.querySelector('#password');
+
+        togglePassword.addEventListener('click', function () {
+            // Toggle the type attribute
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+
+            // Toggle the eye slash icon
+            this.classList.toggle('bi-eye');
+            this.classList.toggle('bi-eye-slash');
+        });
+    </script>
+}
+
+<style>
+    .custom-border {
+        border: 2px solid lightgreen;
+    }
+
+        .custom-border:focus {
+            border-color: green;
+            box-shadow: 0 0 5px rgba(0, 255, 0, 0.5);
+        }
+
+    .custom-label {
+        color: blue;
+        font-weight: bold;
+    }
+
+    .position-relative {
+        position: relative;
+    }
+
+    .position-absolute {
+        position: absolute;
+    }
+
+    .icon-right {
+        top: 50%;
+        right: 10px; /* Adjust the right padding as needed */
+        transform: translateY(-50%);
+        font-weight: bold;
+        font-size: 1.25rem; /* Increase the icon size */
+        z-index: 2;
+        color: black; /* Make the icon bold */
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    .pr-5 {
+        padding-right: 2.5rem; /* Adjust padding to make space for the icon */
+    }
+</style>

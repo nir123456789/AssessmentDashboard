@@ -1,0 +1,32 @@
+﻿@model List<AssessmentDashboard.Models.AssessmentRecord>
+
+@{
+    ViewData["Title"] = "Upload CSV";
+}
+
+<div class="row mb-3 align-items-center">
+    <div class="col-md-6">
+        <form asp-action="UploadCSV" asp-controller="Home" enctype="multipart/form-data" method="post" class="d-flex gap-2">
+            <input type="file" name="csvFile" accept=".csv" class="form-control form-control-sm" />
+            <button type="submit" class="btn btn-primary btn-sm">Upload CSV</button>
+        </form>
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success mt-2 small">@TempData["Message"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger mt-2 small">@TempData["Error"]</div>
+        }
+    </div>
+
+    @* <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <div class="col-md-6 text-md-end mt-3 mt-md-0">
+            <a href="@Url.Action("Index", "Home")" class="btn btn-sm" style="background-color: #ADD8E6; color: #000;">Back To Home</a>
+        </div>
+    </div> *@
+    <div class="col-md-6 text-md-end mt-3 mt-md-0 d-flex justify-content-end gap-2">
+        <a href="@Url.Action("DownloadSampleCSV", "Home")" class="btn btn-sm" style="background-color: #90CAF9; color: #000;">Download Sample CSV</a>
+        <a href="@Url.Action("Index", "Home")" class="btn btn-sm" style="background-color: #ADD8E6; color: #000;">Back To Home</a>
+    </div>
+</div>
